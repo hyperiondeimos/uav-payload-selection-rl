@@ -129,6 +129,9 @@ if PRIOR_MODE not in ('det', 'logdet', 'anom'):
     raise ValueError(f'PRIOR_MODE must be det, logdet or anom, got {PRIOR_MODE!r}')
 FIX_UTIL = PRIOR_MODE == 'anom'
 EPS_PRIOR = float(_os.environ.get('EPS_PRIOR', '1e-2'))
+# PERM_PRIOR=1: permuted-prior control; PERM_SEED selects the permutation.
+PERM_PRIOR = _os.environ.get('PERM_PRIOR', '0') == '1'
+PERM_SEED = int(_os.environ.get('PERM_SEED', '0'))
 
 
 def criterion_logdet_global(F, eps=None):
@@ -161,6 +164,11 @@ def utility_vector(distance_m, criterion='D', anomaly_id=None):
         u = np.ones(len(combos))
     else:
         u = (phi_vals - phi_min) / (phi_max - phi_min)
+    if PERM_PRIOR:
+        # Permuted-prior control (v14): the same utility values, assigned to
+        # the subsets in a random order that is fixed per anomaly and seed block.
+        rng = np.random.default_rng([PERM_SEED, 99, int(anomaly_id or 0)])
+        u = u[rng.permutation(len(u))]
     return combos, u
 
 

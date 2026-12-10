@@ -20,7 +20,7 @@ Scenarios:
 import numpy as np
 
 from ode_module import ANOMALIES, S as S_PRIOR, rgb_confidence
-from rl_agents import build_action_space, compute_reward, state_key
+from rl_agents import _r_detection, build_action_space, compute_reward, state_key
 
 PLOT_HALF = 18.0          # 36 x 36 m plot centred at the origin
 HOME = (0.0, 0.0)
@@ -147,7 +147,7 @@ def run_mission(cluster, policy, scenario, s_det, rng, mission_no, attempts_prev
             'policy': policy.name,
         })
 
-        policy.update(s_key, a, reward)
+        policy.update(s_key, a, reward, det=_r_detection(result))
         policy.end_episode()
 
         if result == 'true_positive':

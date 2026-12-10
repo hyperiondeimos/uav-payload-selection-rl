@@ -92,6 +92,14 @@ def main():
         results[f'{name}_trained'] = eval_records(
             pol, eval_seeds, scenario=args.scenario, max_attempts=args.max_attempts)
         print(f'  {name}_trained (|Q|={pol.q_size()} entries)')
+        # v14: validation weight per anomaly after training, and the number of
+        # distinct payloads tried per anomaly (validated and fixed-shrinkage priors)
+        ag = pol.agent
+        if ag is not None and getattr(ag, 'validate', False):
+            wts = {str(k): {'w': float(ag.w.get(k, ag.w_default)), 'n_tried': len(ag.val.get(k, {}))}
+                   for k in sorted(set(ag.w) | set(ag.val), key=str)}
+            with open(os.path.join(args.out, f'{name}_weights.json'), 'w') as f:
+                json.dump(wts, f, indent=2)
 
     # Untrained ODE-biased agent: greedy from the optimistic prior, no learning.
     if not args.no_baselines:
@@ -107,13 +115,15 @@ def main():
             json.dump(s, f, indent=2)
 
     order = [k for k in ['rl_trained', 'rl_decay_trained', 'rl_initonly_trained',
-                         'rl_flat_trained', 'rl_no_ode_trained', 'rl_untrained', 'ode', 'rand']
+                         'rl_flat_trained', 'rl_valid_trained', 'rl_no_ode_trained',
+                         'rl_untrained', 'ode', 'rand']
              if k in results]
     lab = {'rl_trained': 'RL trained (fixed beta)',
            'rl_decay_trained': 'RL trained (decaying beta)',
            'rl_initonly_trained': 'RL trained (init-only, unif expl)',
            'rl_no_ode_trained': 'RL\\ODE trained',
            'rl_flat_trained': 'RL trained (flat optimism)',
+           'rl_valid_trained': 'RL trained (validated prior)',
            'rl_untrained': 'RL untrained (= ODE prior)',
            'ode': 'ODE-only', 'rand': 'Random'}
 
@@ -148,7 +158,8 @@ def main():
 
     if 'rl_no_ode_trained' in results:
         print('\nAgainst the unbiased ablation:')
-        for k in ('rl_initonly_trained', 'rl_decay_trained', 'rl_trained', 'rl_flat_trained'):
+        for k in ('rl_initonly_trained', 'rl_decay_trained', 'rl_trained', 'rl_flat_trained',
+                  'rl_valid_trained'):
             if k in results:
                 print(contrast(k, 'rl_no_ode_trained'))
     if 'rl_initonly_trained' in results and 'ode' in results:
