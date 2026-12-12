@@ -57,7 +57,15 @@ TXT = {
            'flatref': r'otimismo constante ($Q_0=\beta$), referência'},
 }
 plt.rcParams.update({'font.size': 8.5, 'figure.dpi': 150, 'savefig.dpi': 600,
-                     'axes.spines.top': False, 'axes.spines.right': False})
+                     'axes.spines.top': False, 'axes.spines.right': False,
+                     'pdf.fonttype': 42, 'ps.fonttype': 42})
+
+
+def save(dst, stem):
+    """Write the current figure as vector PDF (used by the manuscript, fonts
+    embedded as TrueType) and as PNG at 600 dpi (preview)."""
+    for ext in ('pdf', 'png'):
+        plt.savefig(os.path.join(dst, f'{stem}.{ext}'), bbox_inches='tight')
 
 
 def decimal(lang):
@@ -85,7 +93,7 @@ def fig_regimes(dst, lang):
             for r, c in zip(*np.nonzero(np.abs(m - S_PRIOR) > 1e-9)):
                 ax.add_patch(plt.Rectangle((c, r), 1, 1, fill=False, edgecolor='#D55E00', lw=1.6))
     plt.tight_layout()
-    plt.savefig(os.path.join(dst, f'fig_regimes_{lang}.png'), bbox_inches='tight')
+    save(dst, f'fig_regimes_{lang}')
     plt.close()
 
 
@@ -129,7 +137,7 @@ def fig_bench(dst, lang, B, tag, name):
     h, l = axes[0, 0].get_legend_handles_labels()
     fig.legend(h, l, fontsize=8, frameon=False, ncol=2, loc='upper center', bbox_to_anchor=(0.5, 1.12))
     plt.tight_layout()
-    plt.savefig(os.path.join(dst, f'{name}_{lang}.png'), bbox_inches='tight')
+    save(dst, f'{name}_{lang}')
     plt.close()
 
 
@@ -178,7 +186,7 @@ def fig_weights(dst, lang, tag='add_J6K6T6'):
     fig.legend(handles, [t['agnostic'], t['task']], fontsize=8, frameon=False, ncol=2,
                loc='upper center', bbox_to_anchor=(0.5, 1.08))
     plt.tight_layout()
-    plt.savefig(os.path.join(dst, f'fig_weights_{lang}.png'), bbox_inches='tight')
+    save(dst, f'fig_weights_{lang}')
     plt.close()
 
 
@@ -209,7 +217,7 @@ def fig_heldout(dst, lang):
     ax.grid(axis='y', ls=':', alpha=0.6)
     ax.legend(fontsize=8, frameon=False, ncol=4, loc='upper center', bbox_to_anchor=(0.5, 1.25))
     plt.tight_layout()
-    plt.savefig(os.path.join(dst, f'fig_heldout_{lang}.png'), bbox_inches='tight')
+    save(dst, f'fig_heldout_{lang}')
     plt.close()
 
 

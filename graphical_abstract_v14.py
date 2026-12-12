@@ -59,7 +59,7 @@ TXT = {
                      r'prior $\det$' + '\nvalidado', r'prior $\det$,' + '\npeso fixo\n' + r'$0{,}25$']},
 }
 plt.rcParams.update({'font.size': 9, 'savefig.dpi': 400, 'axes.spines.top': False,
-                     'axes.spines.right': False})
+                     'axes.spines.right': False, 'pdf.fonttype': 42, 'ps.fonttype': 42})
 
 
 def tick(lang):
